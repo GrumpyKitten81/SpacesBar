@@ -4,10 +4,12 @@ import AppKit
 enum Permission: CaseIterable {
     case screenCapture, accessibility
 
-    static var firstMissing: Permission? { allCases.first { !$0.isGranted } }
+    static func firstMissing(for settings: BarSettings) -> Permission? {
+        allCases.first { !$0.isGranted && ($0 != .screenCapture || settings.showsPreviews) }
+    }
 
     // DESIGN: macOS shows only one permission dialog at a time and applies grants on launch, so each step relaunches.
-    func requestAndRelaunch() throws -> Never {
+    func requestAndRelaunch() -> Never {
         request()
         NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?\(settingsPane)")!)
         let alert = NSAlert()
@@ -15,9 +17,16 @@ enum Permission: CaseIterable {
         alert.informativeText = "Bitte SpacesBar in den geöffneten Einstellungen einschalten und danach auf „Weiter“ klicken."
         alert.addButton(withTitle: "Weiter")
         alert.addButton(withTitle: "Beenden")
+        if self == .screenCapture { alert.addButton(withTitle: "Nur Nummern anzeigen") }
         NSApp.activate()
-        if alert.runModal() == .alertFirstButtonReturn {
-            try Process.run(URL(filePath: "/usr/bin/open"), arguments: ["-n", Bundle.main.bundlePath]).waitUntilExit()
+        let choice = alert.runModal()
+        if choice == .alertThirdButtonReturn {
+            var settings = BarSettings.load()
+            settings.showsPreviews = false
+            settings.save()
+        }
+        if choice != .alertSecondButtonReturn {
+            try! Process.run(URL(filePath: "/usr/bin/open"), arguments: ["-n", Bundle.main.bundlePath]).waitUntilExit()
         }
         exit(0)
     }

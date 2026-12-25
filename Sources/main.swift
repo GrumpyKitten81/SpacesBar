@@ -2,10 +2,12 @@ import AppKit
 
 let app = NSApplication.shared
 app.setActivationPolicy(.accessory)
-if let permission = Permission.firstMissing { try permission.requestAndRelaunch() }
+let settings = BarSettings.load()
+Permission.firstMissing(for: settings)?.requestAndRelaunch()
 
-let model = BarModel()
-let panel = BarPanel(model: model)
+let model = BarModel(settings: settings, screen: ScreenMetrics(available: NSScreen.main!.visibleFrame.size))
+let settingsWindow = SettingsWindow(model: model)
+let panel = BarPanel(model: model, openSettings: settingsWindow.open)
 panel.orderFrontRegardless()
 model.start()
 app.run()

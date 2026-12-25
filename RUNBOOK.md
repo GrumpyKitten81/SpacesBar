@@ -9,8 +9,10 @@
 | `Spaces.swift` | Lists Spaces and their windows, switches Spaces |
 | `DesktopCapture.swift` | Composes a Space preview from single window captures |
 | `BarModel.swift` | State and refresh schedule |
-| `BarPanel.swift` | Floating window on all Spaces |
-| `BarView.swift`, `DragHandle.swift` | User interface |
+| `BarSettings.swift` | Stored settings |
+| `BarLayout.swift` | All sizes, derived from settings, number of Spaces and screen |
+| `BarPanel.swift` | Floating window on all Spaces, kept within the screen |
+| `BarView.swift`, `DragHandle.swift`, `SettingsWindow.swift` | User interface |
 
 ### Listing Spaces
 
@@ -25,7 +27,7 @@ ScreenCaptureKit captures only the visible Space as a whole. Each preview is the
 | Active | Every 2 seconds and immediately after switching |
 | Inactive | About every 30 seconds |
 
-On a setup with 2 displays and 6 Spaces this costs roughly 20 % of one CPU core, including WindowServer and `replayd`. Refreshing every Space on each cycle cost about 35 %. The intervals are set in `BarModel.swift`.
+On a setup with 2 displays and 6 Spaces this costs roughly 20 % of one CPU core, including WindowServer and `replayd`. Refreshing every Space on each cycle cost about 35 %. The intervals are set in `BarModel.swift`. With numbers only, nothing is captured.
 
 ### Switching
 
@@ -74,6 +76,16 @@ Disable:
 ```bash
 launchctl bootout gui/$(id -u)/local.spacesbar
 rm ~/Library/LaunchAgents/local.spacesbar.plist
+```
+
+## Settings
+
+Stored in the `local.spacesbar` user defaults as `isVertical`, `showsPreviews` and `previewWidth`. If the previews do not fit on the screen, they are shown smaller without changing the stored size.
+
+Reset settings and bar position, with SpacesBar closed:
+
+```bash
+defaults delete local.spacesbar
 ```
 
 ## Troubleshooting

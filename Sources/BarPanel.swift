@@ -1,19 +1,48 @@
+import Combine
 import SwiftUI
 
 final class BarPanel: NSPanel {
-    init(model: BarModel) {
+    private let model: BarModel
+    private var layoutChanges: AnyCancellable?
+
+    init(model: BarModel, openSettings: @escaping () -> Void) {
+        self.model = model
         super.init(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
-        let desktop = NSScreen.screens.map(\.frame).reduce(CGRect.null) { $0.union($1) }
-        let host = NSHostingController(rootView: BarView(model: model, aspectRatio: desktop.width / desktop.height))
-        host.sizingOptions = .preferredContentSize
+        let host = NSHostingController(rootView: BarView(model: model, openSettings: openSettings))
+        host.sizingOptions = []
         contentViewController = host
         level = .floating
         collectionBehavior = [.canJoinAllSpaces, .stationary, .fullScreenAuxiliary]
         hidesOnDeactivate = false
         backgroundColor = .clear
         isOpaque = false
-        setContentSize(host.view.fittingSize)
+        setContentSize(model.layout.bar)
         center()
         setFrameAutosaveName("SpacesBar")
+        updateScreen()
+        // DESIGN: @Published emits before storing, so resizing synchronously would redraw the previous layout.
+        layoutChanges = model.$layout.map(\.bar).removeDuplicates().receive(on: DispatchQueue.main)
+            .sink { [unowned self] in resize(to: $0) }
+        for name in [NSWindow.didChangeScreenNotification, NSApplication.didChangeScreenParametersNotification] {
+            NotificationCenter.default.addObserver(self, selector: #selector(updateScreen), name: name, object: nil)
+        }
+    }
+
+    private var visibleFrame: CGRect {
+        func overlap(_ screen: NSScreen) -> CGFloat {
+            let shared = screen.frame.intersection(frame)
+            return shared.width * shared.height
+        }
+        return NSScreen.screens.max { overlap($0) < overlap($1) }!.visibleFrame
+    }
+
+    @objc private func updateScreen() { model.screen = ScreenMetrics(available: visibleFrame.size) }
+
+    private func resize(to size: CGSize) {
+        let visible = visibleFrame
+        let origin = CGPoint(
+            x: max(visible.minX, min(frame.minX, visible.maxX - size.width)),
+            y: max(visible.minY, min(frame.maxY, visible.maxY) - size.height))
+        setFrame(CGRect(origin: origin, size: size), display: true)
     }
 }

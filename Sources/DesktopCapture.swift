@@ -6,19 +6,17 @@ let captureLog = Logger(subsystem: "local.spacesbar", category: "capture")
 // DESIGN: Spaces are composed from single window captures because macOS can only capture the visible Space as a whole.
 @MainActor
 final class DesktopCapture {
-    private let pixelWidth: CGFloat
     private var windows: [CGWindowID: SCWindow] = [:]
     private var lastImages: [CGWindowID: CGImage] = [:]
     private var desktop = CGRect.null
-    private var scale: CGFloat { pixelWidth / desktop.width }
+    private var scale: CGFloat = 1
 
-    init(pixelWidth: CGFloat) { self.pixelWidth = pixelWidth }
-
-    func reloadWindows() async throws {
+    func reload(pixelWidth: CGFloat) async throws {
         let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: false)
         let foreign = content.windows.filter { $0.owningApplication?.processID != getpid() }
         windows = Dictionary(uniqueKeysWithValues: foreign.map { ($0.windowID, $0) })
         desktop = content.displays.map(\.frame).reduce(CGRect.null) { $0.union($1) }
+        scale = pixelWidth / desktop.width
         lastImages = lastImages.filter { windows[$0.key] != nil }
     }
 

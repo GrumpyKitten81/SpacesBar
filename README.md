@@ -8,7 +8,8 @@ A floating bar for macOS that shows a preview of every Space and switches to it 
 
 - Previews of all Spaces, including those you have not visited yet
 - Stays visible on every Space; the active one is outlined
-- Click a preview to switch, drag the handle on the left to move the bar, right-click to quit
+- Click a preview to switch, drag the handle to move the bar, use the gear button for settings, right-click to quit
+- Horizontal or vertical, with previews of any size or just numbers
 
 ## Requirements
 
@@ -32,10 +33,20 @@ On first launch SpacesBar asks for two permissions, one after the other:
 
 | Permission | Used for |
 | --- | --- |
-| Screen Recording | Capturing the window previews |
+| Screen Recording | Capturing the window previews; not needed when showing numbers only |
 | Accessibility | Sending `⌃←` / `⌃→` to switch Spaces |
 
 Previews are kept in memory only. SpacesBar neither stores them nor sends them anywhere.
+
+## Settings
+
+Click the gear button, or right-click the bar and choose **Einstellungen…**. Changes apply immediately.
+
+| Setting | Values | Default |
+| --- | --- | --- |
+| Orientation (Ausrichtung) | Horizontal, vertical | Horizontal |
+| Display (Anzeige) | Preview, number only | Preview |
+| Preview size (Vorschaugröße) | 60 pt wide up to what fits on the screen | 150 pt |
 
 ## Limitations
 

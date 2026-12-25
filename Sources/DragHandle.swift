@@ -1,12 +1,13 @@
 import SwiftUI
 
 struct DragHandle: View {
+    let size: CGSize
+
     var body: some View {
         Image(systemName: "line.3.horizontal")
             .font(.title3.bold())
             .foregroundStyle(.secondary)
-            .frame(width: 28)
-            .frame(maxHeight: .infinity)
+            .frame(width: size.width, height: size.height)
             .background(.quaternary, in: RoundedRectangle(cornerRadius: 8))
             .overlay(WindowDragArea())
             .help("Ziehen, um die Leiste zu verschieben")
