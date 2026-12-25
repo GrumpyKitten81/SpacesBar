@@ -2,6 +2,10 @@
 
 A floating bar for macOS that shows a preview of every Space and switches to it on click.
 
+![SpacesBar floating above the Dock with previews of six Spaces](docs/spacesbar.png)
+
+*Illustration with fictional window contents, not a screenshot.*
+
 - Previews of all Spaces, including those you have not visited yet
 - Stays visible on every Space; the active one is outlined
 - Click a preview to switch, drag the handle on the left to move the bar, right-click to quit
