@@ -24,8 +24,10 @@ ScreenCaptureKit captures only the visible Space as a whole. Each preview is the
 
 | Space | Refresh |
 | --- | --- |
-| Active | Every 2 seconds and immediately after switching |
+| Active | Every 2 seconds |
 | Inactive | About every 30 seconds |
+
+While macOS animates a Space switch, it reports all windows shifted sideways, including the bar. A refresh that finds the bar shifted is skipped, so previews never show a half-finished switch.
 
 On a setup with 2 displays and 6 Spaces this costs roughly 20 % of one CPU core, including WindowServer and `replayd`. Refreshing every Space on each cycle cost about 35 %. The intervals are set in `BarModel.swift`. With numbers only, nothing is captured.
 

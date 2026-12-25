@@ -9,5 +9,5 @@ let model = BarModel(settings: settings, screen: ScreenMetrics(available: NSScre
 let settingsWindow = SettingsWindow(model: model)
 let panel = BarPanel(model: model, openSettings: settingsWindow.open)
 panel.orderFrontRegardless()
-model.start()
+model.start(bar: panel)
 app.run()

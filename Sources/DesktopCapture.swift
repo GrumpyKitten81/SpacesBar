@@ -11,13 +11,22 @@ final class DesktopCapture {
     private var desktop = CGRect.null
     private var scale: CGFloat = 1
 
-    func reload(pixelWidth: CGFloat) async throws {
+    // DESIGN: while macOS animates a Space switch, it reports all windows shifted sideways, including the bar itself.
+    // A shifted bar therefore marks a snapshot whose window positions must not be used.
+    func reload(pixelWidth: CGFloat, bar: NSWindow) async throws -> Bool {
         let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: false)
+        guard let snapshot = content.windows.first(where: { $0.windowID == CGWindowID(bar.windowNumber) }),
+            abs(snapshot.frame.minX - bar.frame.minX) <= 1
+        else {
+            captureLog.info("Refresh skipped: Space switch in progress")
+            return false
+        }
         let foreign = content.windows.filter { $0.owningApplication?.processID != getpid() }
         windows = Dictionary(uniqueKeysWithValues: foreign.map { ($0.windowID, $0) })
         desktop = content.displays.map(\.frame).reduce(CGRect.null) { $0.union($1) }
         scale = pixelWidth / desktop.width
         lastImages = lastImages.filter { windows[$0.key] != nil }
+        return true
     }
 
     func image(of space: Int) async throws -> CGImage {

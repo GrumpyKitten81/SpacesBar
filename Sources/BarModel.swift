@@ -10,6 +10,7 @@ final class BarModel: ObservableObject {
     private let capture = DesktopCapture()
     private var nextFullRefresh = ContinuousClock.now
     private var refresh: Task<Void, Error>?
+    private var bar: NSWindow!
 
     init(settings: BarSettings, screen: ScreenMetrics) {
         let spaces = Spaces.read()
@@ -19,9 +20,10 @@ final class BarModel: ObservableObject {
         layout = BarLayout(settings: settings, spaceCount: spaces.ids.count, screen: screen)
     }
 
-    func start() {
+    func start(bar: NSWindow) {
+        self.bar = bar
         NSWorkspace.shared.notificationCenter.addObserver(
-            self, selector: #selector(restartRefresh), name: NSWorkspace.activeSpaceDidChangeNotification, object: nil)
+            self, selector: #selector(readSpaces), name: NSWorkspace.activeSpaceDidChangeNotification, object: nil)
         restartRefresh()
     }
 
@@ -43,11 +45,13 @@ final class BarModel: ObservableObject {
         layout = updated
     }
 
-    @objc private func restartRefresh() {
+    @objc private func readSpaces() { spaces = Spaces.read() }
+
+    private func restartRefresh() {
         refresh?.cancel()
         refresh = Task {
             while true {
-                spaces = Spaces.read()
+                readSpaces()
                 if settings.showsPreviews {
                     do {
                         try await updatePreviews()
@@ -66,7 +70,7 @@ final class BarModel: ObservableObject {
         let isFullRefresh = ContinuousClock.now >= nextFullRefresh
         let inactive = isFullRefresh ? spaces.ids.filter { $0 != spaces.current } : []
         previews = previews.filter { spaces.ids.contains($0.key) }
-        try await capture.reload(pixelWidth: tile.width * 2)
+        guard try await capture.reload(pixelWidth: tile.width * 2, bar: bar) else { return }
         for id in [spaces.current] + inactive {
             let image = try await capture.image(of: id)
             try Task.checkCancellation()
