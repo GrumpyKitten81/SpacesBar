@@ -10,6 +10,7 @@
 | `DesktopCapture.swift` | Composes a Space preview from single window captures |
 | `BarModel.swift` | State and refresh schedule |
 | `BarSettings.swift` | Stored settings |
+| `LoginItem.swift` | Autostart through `SMAppService` |
 | `BarLayout.swift` | All sizes, derived from settings, number of Spaces and screen |
 | `BarPanel.swift` | Floating window on all Spaces, kept within the screen |
 | `BarView.swift`, `DragHandle.swift`, `SettingsWindow.swift` | User interface |
@@ -35,6 +36,10 @@ On a setup with 2 displays and 6 Spaces this costs roughly 20 % of one CPU core,
 
 SpacesBar sends `⌃←` or `⌃→` once per Space between the active one and the target.
 
+## Release
+
+Raise `CFBundleShortVersionString` and `CFBundleVersion` in `Info.plist` together.
+
 ## Update
 
 The app is signed ad hoc, so macOS ties the permissions to one specific build. Every rebuild that changes the binary requires granting both again.
@@ -51,34 +56,7 @@ open ~/Applications/SpacesBar.app
 
 ## Autostart
 
-Enable, with the app installed in `~/Applications`:
-
-```bash
-mkdir -p ~/Library/LaunchAgents
-cat > ~/Library/LaunchAgents/local.spacesbar.plist <<PLIST
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-    <key>Label</key><string>local.spacesbar</string>
-    <key>ProgramArguments</key><array><string>$HOME/Applications/SpacesBar.app/Contents/MacOS/SpacesBar</string></array>
-    <key>AssociatedBundleIdentifiers</key><string>local.spacesbar</string>
-    <key>LimitLoadToSessionType</key><string>Aqua</string>
-    <key>ProcessType</key><string>Interactive</string>
-    <key>RunAtLoad</key><true/>
-</dict>
-</plist>
-PLIST
-pkill -x SpacesBar
-launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/local.spacesbar.plist
-```
-
-Disable:
-
-```bash
-launchctl bootout gui/$(id -u)/local.spacesbar
-rm ~/Library/LaunchAgents/local.spacesbar.plist
-```
+Switch on **Bei Anmeldung starten** in the settings. macOS registers the app at its current location, so install it in `~/Applications` first. The entry is listed under System Settings → General → Login Items.
 
 ## Settings
 
@@ -107,7 +85,7 @@ log show --last 5m --predicate 'subsystem == "local.spacesbar"'
 
 ## Uninstall
 
-Disable autostart if enabled, then:
+Switch off **Bei Anmeldung starten** in the settings, then:
 
 ```bash
 pkill -x SpacesBar

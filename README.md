@@ -47,6 +47,7 @@ Click the gear button, or right-click the bar and choose **Einstellungen…**. C
 | Orientation (Ausrichtung) | Horizontal, vertical | Horizontal |
 | Display (Anzeige) | Preview, number only | Preview |
 | Preview size (Vorschaugröße) | 60 pt wide up to what fits on the screen | 150 pt |
+| Start at login (Bei Anmeldung starten) | On, off | Off |
 
 ## Limitations
 
@@ -55,7 +56,7 @@ Click the gear button, or right-click the bar and choose **Einstellungen…**. C
 - Some windows cannot be captured and are missing from the preview; most inactive Spaces show no wallpaper.
 - The app's dialogs and menu are in German.
 
-Autostart, updates, troubleshooting and technical details: [RUNBOOK.md](RUNBOOK.md)
+Updates, troubleshooting and technical details: [RUNBOOK.md](RUNBOOK.md)
 
 ## License
 

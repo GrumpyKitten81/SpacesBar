@@ -3,7 +3,7 @@ import SwiftUI
 final class SettingsWindow: NSWindow {
     init(model: BarModel) {
         super.init(contentRect: .zero, styleMask: [.titled, .closable], backing: .buffered, defer: false)
-        contentViewController = NSHostingController(rootView: SettingsView(model: model))
+        contentViewController = NSHostingController(rootView: SettingsView(model: model, loginItem: LoginItem()))
         title = "SpacesBar – Einstellungen"
         level = .floating
         collectionBehavior = .moveToActiveSpace
@@ -19,6 +19,7 @@ final class SettingsWindow: NSWindow {
 
 struct SettingsView: View {
     @ObservedObject var model: BarModel
+    @ObservedObject var loginItem: LoginItem
 
     var body: some View {
         Form {
@@ -35,6 +36,7 @@ struct SettingsView: View {
                 Text("\(Int(previewWidth.wrappedValue)) pt").monospacedDigit().frame(width: 50, alignment: .trailing)
             }
             .disabled(!model.settings.showsPreviews)
+            Toggle("Bei Anmeldung starten", isOn: Binding { loginItem.isEnabled } set: { loginItem.setEnabled($0) })
         }
         .pickerStyle(.segmented)
         .formStyle(.grouped)
