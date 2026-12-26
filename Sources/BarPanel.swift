@@ -28,18 +28,22 @@ final class BarPanel: NSPanel {
         }
     }
 
-    private var visibleFrame: CGRect {
+    // DESIGN: nil while no display is active, e.g. during display sleep; the bar then keeps its layout and position.
+    private var visibleFrame: CGRect? {
         func overlap(_ screen: NSScreen) -> CGFloat {
             let shared = screen.frame.intersection(frame)
             return shared.width * shared.height
         }
-        return NSScreen.screens.max { overlap($0) < overlap($1) }!.visibleFrame
+        return NSScreen.screens.max { overlap($0) < overlap($1) }?.visibleFrame
     }
 
-    @objc private func updateScreen() { model.screen = ScreenMetrics(available: visibleFrame.size) }
+    @objc private func updateScreen() {
+        guard let visibleFrame else { return }
+        model.screen = ScreenMetrics(available: visibleFrame.size)
+    }
 
     private func resize(to size: CGSize) {
-        let visible = visibleFrame
+        guard let visible = visibleFrame else { return }
         let origin = CGPoint(
             x: max(visible.minX, min(frame.minX, visible.maxX - size.width)),
             y: max(visible.minY, min(frame.maxY, visible.maxY) - size.height))

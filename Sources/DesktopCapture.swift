@@ -15,6 +15,10 @@ final class DesktopCapture {
     // A shifted bar therefore marks a snapshot whose window positions must not be used.
     func reload(pixelWidth: CGFloat, bar: NSWindow) async throws -> Bool {
         let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: false)
+        guard !content.displays.isEmpty else {
+            captureLog.info("Refresh skipped: no active display")
+            return false
+        }
         guard let snapshot = content.windows.first(where: { $0.windowID == CGWindowID(bar.windowNumber) }),
             abs(snapshot.frame.minX - bar.frame.minX) <= 1
         else {
